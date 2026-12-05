@@ -10,7 +10,7 @@ namespace XXXL0C.Inspector.Editor
 {
     /// <summary>
     /// プロジェクト全体（プレハブ・ScriptableObject・シーン）を走査して検証する。
-    /// §13 が「動的ロード（Addressables / Resources）の取りこぼしはここで拾う」と書いている本来の用途。
+    /// 動的ロード（Addressables / Resources）で読まれるアセットの取りこぼしをここで拾う。
     /// </summary>
     public static class ProjectValidator
     {

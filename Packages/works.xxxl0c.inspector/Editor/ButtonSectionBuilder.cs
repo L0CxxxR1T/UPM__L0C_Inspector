@@ -11,7 +11,7 @@ namespace XXXL0C.Inspector.Editor
 {
     /// <summary>
     /// [Button] 付きメソッドをインスペクタのボタンとして組み立てる。
-    /// フィールド前提の5拡張点（装飾・可視性・検証・グループ・本体差し替え）とは別軸の仕組みで、
+    /// フィールド前提の6拡張点（装飾・可視性・編集可否・検証・グループ・本体差し替え）とは別軸の仕組みで、
     /// 属性が1つしかないので TypeCache 経由の拡張点は作らずここに直接書く。
     /// </summary>
     internal static class ButtonSectionBuilder

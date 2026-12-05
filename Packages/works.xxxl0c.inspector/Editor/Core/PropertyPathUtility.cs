@@ -29,7 +29,7 @@ namespace XXXL0C.Inspector.Editor
 
         /// <summary>
         /// 同じ親を持つプロパティを引く。見つからなければ null。
-        /// 段階2の [ShowIf] などで条件フィールドを参照するための入口。
+        /// [ShowIf] などで条件フィールドを参照するための入口。
         /// </summary>
         public static SerializedProperty FindSibling(SerializedProperty property, string siblingName)
         {

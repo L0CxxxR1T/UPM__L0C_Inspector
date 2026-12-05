@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 namespace XXXL0C.Inspector.Editor
 {
     /// <summary>
-    /// プロジェクト横断の一括チェックウィンドウ。§13 の運用3層のうち2層目。
+    /// プロジェクト横断の一括チェックウィンドウ。検証3層のうち2層目。
     /// 動的ロード（Addressables / Resources）で読まれるアセットの取りこぼしを、
     /// インスペクタを開かずに拾うためのもの。
     /// </summary>

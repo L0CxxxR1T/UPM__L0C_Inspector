@@ -11,7 +11,7 @@ namespace XXXL0C.Inspector.Editor
 {
     /// <summary>
     /// ビルド前に [Required] などのエラーが無いかを確認する。
-    /// 対象はビルド対象シーンとその依存アセットに限定する（§13）。全アセット走査にしないのは、
+    /// 対象はビルド対象シーンとその依存アセットに限定する。全アセット走査にしないのは、
     /// 未使用の作りかけプレハブで誤検知が出て警告全体が無視されるようになるのを防ぐため。
     /// </summary>
     public sealed class ValidationBuildHook : IPreprocessBuildWithReport

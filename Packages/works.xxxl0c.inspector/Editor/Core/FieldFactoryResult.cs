@@ -4,7 +4,7 @@ namespace XXXL0C.Inspector.Editor
 {
     /// <summary>
     /// IFieldFactory の結果。型では機能しない場合は黙って標準 PropertyField に戻さず、
-    /// 理由を添えて辞退する（§13：静かに無視すると「付けたつもりで守られてない」状態が生まれる）。
+    /// 理由を添えて辞退する。静かに無視すると「付けたつもりで守られてない」状態が生まれるため。
     /// </summary>
     public readonly struct FieldFactoryResult
     {
