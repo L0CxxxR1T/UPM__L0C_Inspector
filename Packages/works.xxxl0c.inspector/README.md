@@ -107,7 +107,7 @@ public sealed class PlayerEditor : UnityEditor.Editor
 
 ### `[NotEmpty]` / `[MinValue]` / `[MaxValue]`
 
-- `[NotEmpty]`は文字列・配列・Listが空のときWarningを出す。メッセージは省略できる
+- `[NotEmpty]`は文字列・配列・List・Dictionaryが空のときErrorを出す。メッセージは省略できる。要素のnullは`[Required]`の担当
 - `[MinValue]` / `[MaxValue]`は数値の下限・上限を指定する。編集値は範囲内に丸め、範囲外の値は検証でも検出する
 
 ```csharp
@@ -427,7 +427,7 @@ public sealed class TooltipDecorator : IPropertyDecorator
 ## 現在の制限
 
 - `[SerializeReference]`の中身は展開しない（具象型が実行時に変わるとツリーの作り直しが必要になるため）。
-  検証も対象外
+  中に入っている具象型の検証属性は検証されるが、装飾属性は反映されない（Warningで通知する）
 - 展開しない配列 / `List`（上記「ネストしたクラスの扱い」の条件）では、要素のクラスの中の装飾属性は反映されない
   （Warningで通知する）
 - 複数選択編集中は検証しない（混在値で誤検知が出るため）。Dictionaryの追加欄も出さない
