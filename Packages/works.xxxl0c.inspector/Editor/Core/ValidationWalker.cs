@@ -66,7 +66,7 @@ namespace XXXL0C.Inspector.Editor
             // 要素単位のルール（[Required] など）は Collection を無視するので、空リストでは何も報告されない
             if (property.isArray && property.propertyType != SerializedPropertyType.String)
             {
-                VisitCollection(property, attributeSource, valueType, state, depth, isInsideExpandedParent);
+                VisitCollection(property, attributeSource, valueType, state, depth, isInsideExpandedParent, role);
                 return;
             }
 
@@ -87,8 +87,10 @@ namespace XXXL0C.Inspector.Editor
 
             // この階層がインスペクタで自前展開されるかを、hasOwnRow に頼らず独立に判定する。
             // InspectorBuilder.CanExpand と同じ基準（[SerializeReference] は対象外、Drawer 持ちは対象外、深さ上限）。
-            // コレクションの要素は1行ずつ展開せず PropertyField の描画に任せるので、その中身も展開されない
-            bool childrenExpandable = role == CollectionRole.None
+            // 自分が行を持たない（親が展開されない）なら中身も展開されない。コレクションの要素は、
+            // コンテナが要素を展開するとき（VisitCollection が isInsideExpandedParent に渡す）だけ展開される
+            bool childrenExpandable = isInsideExpandedParent
+                && (role == CollectionRole.None || role == CollectionRole.Element)
                 && property.propertyType != SerializedPropertyType.ManagedReference
                 && depth < InspectionLimits.MAX_NESTED_DEPTH
                 && !PropertyDrawerRegistry.HasDrawer(valueType);
@@ -120,7 +122,8 @@ namespace XXXL0C.Inspector.Editor
             Type valueType,
             WalkState state,
             int depth,
-            bool isInsideExpandedParent)
+            bool isInsideExpandedParent,
+            CollectionRole role)
         {
             RunRules(property, attributeSource, state, isInsideExpandedParent, CollectionRole.Collection, valueType);
 
@@ -131,11 +134,17 @@ namespace XXXL0C.Inspector.Editor
             bool elementHasAttribute = InspectedTypeCache.ContainsHandledAttributes(elementType);
             if (!sourceHasAttribute && !elementHasAttribute) return;
 
+            // 要素の isInsideExpandedParent には「コンテナが要素を自前展開するか」を渡す。
+            // 要素自身の装飾は親フィールドから引き継いだものなので、要素ではこの値を警告の判定に使わない
+            bool elementsExpanded = isInsideExpandedParent
+                && role == CollectionRole.None
+                && CollectionExpansion.CanExpandElements(attributeSource, valueType, depth);
+
             for (int i = 0; i < property.arraySize; i++)
             {
                 Visit(
                     property.GetArrayElementAtIndex(i), attributeSource, elementType, state, depth + 1,
-                    isInsideExpandedParent, CollectionRole.Element);
+                    elementsExpanded, CollectionRole.Element);
             }
         }
 
@@ -239,7 +248,7 @@ namespace XXXL0C.Inspector.Editor
         }
 
         /// <summary>
-        /// 自前展開できなかったネスト（カスタム PropertyDrawer 持ち / [SerializeReference] / コレクションの要素 /
+        /// 自前展開できなかったネスト（カスタム PropertyDrawer 持ち / [SerializeReference] / 要素を展開しないコレクション /
         /// 深さ超過）の中にある装飾属性は表示に反映されない。「付けたつもりで効いていない」状態を作らないよう明示する。
         /// 親が自前展開される場合（isInsideExpandedParent）は、装飾は通常どおり反映されるので警告しない。
         /// </summary>

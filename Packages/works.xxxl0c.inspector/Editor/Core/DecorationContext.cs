@@ -13,7 +13,8 @@ namespace XXXL0C.Inspector.Editor
 
         /// <summary>
         /// 加工対象のフィールド本体。通常は <see cref="PropertyField"/>、
-        /// 自前展開したネストクラスでは <see cref="Foldout"/>、Dictionary では追加欄を含むコンテナ、
+        /// 自前展開したネストクラスでは <see cref="Foldout"/>、要素を自前展開した配列 / List では <see cref="ListView"/>、
+        /// Dictionary では追加欄を含むコンテナ、
         /// IFieldFactory が本体を差し替えた場合はその要素になる。
         /// </summary>
         public VisualElement Field { get; }

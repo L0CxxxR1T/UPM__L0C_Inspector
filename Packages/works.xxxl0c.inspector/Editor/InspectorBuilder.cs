@@ -159,12 +159,12 @@ namespace XXXL0C.Inspector.Editor
                 else
                 {
                     declineReason = result.DeclineReason;
-                    fieldElement = CreateDefaultField(property, fieldInfo, expand);
+                    fieldElement = CreateDefaultField(property, fieldInfo, expand, depth);
                 }
             }
             else
             {
-                fieldElement = CreateDefaultField(property, fieldInfo, expand);
+                fieldElement = CreateDefaultField(property, fieldInfo, expand, depth);
             }
 
             // [Header] / [Space] は PropertyField が描くので、それ以外の本体では自分で出す
@@ -197,6 +197,12 @@ namespace XXXL0C.Inspector.Editor
             ownerNode.Content.Add(row);
             session.Register(inspectorRow);
 
+            if (fieldElement is CollectionField collectionField)
+            {
+                SetUpCollection(collectionField, fieldInfo, ownerNode, session, depth);
+                return;
+            }
+
             if (!expand) return;
 
             // 展開した中身は独立したルートノードにする。グループパスが外側と衝突しないようキーを分ける
@@ -208,13 +214,131 @@ namespace XXXL0C.Inspector.Editor
             BuildFields(children, fieldInfo.FieldType, nestedRoot, groupTree, session, depth + 1);
         }
 
-        private static VisualElement CreateDefaultField(SerializedProperty property, FieldInfo fieldInfo, bool expand)
+        /// <summary>
+        /// コレクションと各要素をグループツリーにつなぎ、要素の中身を組む処理を渡す。
+        /// 要素はバインド時に ListView から1つずつ組まれ、再利用のたびに組み直される。
+        /// </summary>
+        private static void SetUpCollection(
+            CollectionField collectionField, FieldInfo fieldInfo, GroupNode ownerNode, InspectorSession session, int depth)
+        {
+            // 折りたたんだリストの見出しにも、要素の中のエラー件数をバッジで出す。行の表示 / 非表示は行側が持つので、
+            // 常時表示コンテンツ扱いにしてノード側からは隠さない
+            GroupNode collectionNode = new GroupNode(
+                collectionField.viewDataKey,
+                new GroupContainer(collectionField, collectionField, collectionField.BadgeHost),
+                null,
+                null,
+                isPage: false);
+            collectionNode.MarkHasStaticContent();
+            ownerNode.AddChild(collectionNode);
+
+            Type elementType = SerializedFieldUtility.GetCollectionElementType(fieldInfo.FieldType);
+            collectionField.SetElementBuilder((element, item) =>
+            {
+                Action teardown = BuildElement(element, elementType, item, collectionNode, session, depth);
+
+                // 要素の行が増減すると、コレクションの行が自前で検証する範囲も変わる
+                session.ScheduleRefresh(collectionField);
+                return () =>
+                {
+                    teardown();
+                    session.ScheduleRefresh(collectionField);
+                };
+            });
+        }
+
+        /// <returns>要素の行とノードを外す片付けの処理。</returns>
+        private static Action BuildElement(
+            SerializedProperty element,
+            Type elementType,
+            VisualElement item,
+            GroupNode collectionNode,
+            InspectorSession session,
+            int depth)
+        {
+            Foldout foldout = CreateElementFoldout(element);
+            item.Add(foldout);
+
+            GroupNode elementNode = new GroupNode(
+                element.propertyPath,
+                new GroupContainer(foldout, foldout.contentContainer, foldout.Q<Toggle>() ?? (VisualElement)foldout),
+                null,
+                null,
+                isPage: false);
+            elementNode.MarkHasStaticContent();
+            collectionNode.AddChild(elementNode);
+
+            int firstRow = session.RowCount;
+            List<SerializedProperty> children = new List<SerializedProperty>(
+                SerializedFieldUtility.EnumerateDirectChildren(element));
+
+            // 要素ごとにグループツリーを分ける。再利用で組み直すたびに前のグループが残らないようにするため。
+            // 深さは要素の段も数える（CollectionExpansion と同じ基準）
+            BuildFields(children, elementType, elementNode, new GroupTree(), session, depth + 2);
+
+            // インスペクタ全体のバインドは済んでいるので、後から組んだ中身は自分でバインドする
+            foldout.Bind(element.serializedObject);
+
+            // 要素数が変わらない削除・並べ替えでは ListView が組み直さないので、見出しは値に追従させる。
+            // 表示名は先頭の文字列フィールドの値から作られることがある
+            foldout.TrackPropertyValue(element, changed => foldout.text = changed.displayName);
+
+            // 次の全体更新まで待つと、[ShowIf] で隠れるはずの行や検証メッセージが一瞬ずれて見える
+            session.RefreshFrom(firstRow);
+
+            return () =>
+            {
+                collectionNode.RemoveChild(elementNode);
+
+                // 入れ子のリストが後から組んだ行も含めて外す
+                List<InspectorRow> rows = new List<InspectorRow>();
+                elementNode.CollectRows(rows);
+                session.Unregister(rows);
+            };
+        }
+
+        /// <summary>
+        /// 要素の見出し。開閉状態は Unity 標準のリストと同じく SerializedProperty.isExpanded に持たせる。
+        /// </summary>
+        private static Foldout CreateElementFoldout(SerializedProperty element)
+        {
+            SerializedObject serializedObject = element.serializedObject;
+            string propertyPath = element.propertyPath;
+
+            Foldout foldout = new Foldout
+            {
+                text = element.displayName,
+                value = element.isExpanded
+            };
+            foldout.AddToClassList(InspectorClassNames.COLLECTION_ELEMENT);
+
+            foldout.RegisterValueChangedCallback(changeEvent =>
+            {
+                // 中のトグルの変更も伝わってくるので、自分の開閉だけを拾う
+                if (changeEvent.target != foldout) return;
+
+                SerializedProperty current = serializedObject.FindProperty(propertyPath);
+                if (current != null) current.isExpanded = changeEvent.newValue;
+            });
+
+            return foldout;
+        }
+
+        private static VisualElement CreateDefaultField(
+            SerializedProperty property, FieldInfo fieldInfo, bool expand, int depth)
         {
             if (expand) return CreateNestedFoldout(property);
 
             if (DictionaryUtility.TryGetKeyValueTypes(fieldInfo.FieldType, out Type keyType, out Type valueType))
             {
                 return new DictionaryField(property, keyType, valueType);
+            }
+
+            if (property.isArray
+                && property.propertyType == SerializedPropertyType.Generic
+                && CollectionExpansion.CanExpandElements(fieldInfo, fieldInfo.FieldType, depth))
+            {
+                return new CollectionField(property, !fieldInfo.IsDefined(typeof(NonReorderableAttribute), false));
             }
 
             return new PropertyField(property);

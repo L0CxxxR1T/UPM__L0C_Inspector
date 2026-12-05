@@ -31,7 +31,7 @@ namespace XXXL0C.Inspector.Editor
         /// <summary>本体とメッセージ領域を含む行コンテナ。表示 / 非表示はここに掛ける。</summary>
         public VisualElement Root { get; }
 
-        /// <summary>フィールドの本体。通常は PropertyField、展開したネストクラスでは Foldout。</summary>
+        /// <summary>フィールドの本体。通常は PropertyField、展開したネストクラスでは Foldout、要素を展開した配列では ListView。</summary>
         public VisualElement Field { get; }
 
         public VisualElement MessageArea { get; }
