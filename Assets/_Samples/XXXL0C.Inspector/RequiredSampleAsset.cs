@@ -5,7 +5,10 @@ using UnityEngine;
 
 namespace XXXL0C.Inspector.Samples
 {
-    /// <summary>ScriptableObject 側でも同じように動くことの確認用。</summary>
+    /// <summary>
+    /// ScriptableObject での動作確認用。
+    /// MonoBehaviour と同じく [Required] / [ReadOnly] とネストしたクラスの展開が効くこと。
+    /// </summary>
     [CreateAssetMenu(
         menuName = "XXXL0C/Samples/Required Sample Asset",
         fileName = "RequiredSampleAsset")]

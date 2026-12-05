@@ -5,7 +5,12 @@ using UnityEngine;
 
 namespace XXXL0C.Inspector.Samples
 {
-    /// <summary>[ShowIf] / [HideIf] の動作確認用。</summary>
+    /// <summary>
+    /// [ShowIf] / [HideIf] の動作確認用。
+    /// 条件に合わせて表示が切り替わり、非表示の [Required] は Error を出さないこと。
+    /// [ShowIf] を複数付けた _customOffset は、両方満たしたときだけ表示されること。
+    /// 条件フィールド名をタイポした _tintOnTypo は隠れずに Warning が出ること。
+    /// </summary>
     public sealed class ShowIfSampleBehaviour : MonoBehaviour
     {
         public enum Mode

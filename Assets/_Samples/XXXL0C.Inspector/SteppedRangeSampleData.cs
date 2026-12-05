@@ -7,10 +7,7 @@ using UnityEngine;
 namespace XXXL0C.Inspector.Samples
 {
     /// <summary>
-    /// [SteppedMinMaxSlider] 用。min / max フィールドを持つ [Serializable] 型。
-    /// フィールド名は本来 `_camelCase` だが、SteppedMinMaxSliderFieldFactory は
-    /// 素の `min` / `max`（旧ライブラリの契約）にもフォールバックするので、その経路も兼ねて確認する
-    /// （通常の命名 `_min` / `_max` は SteppedMinMaxSliderFieldFactory 側の第一候補）。
+    /// [SteppedMinMaxSlider] を FloatRange 以外の自作型に付ける例。_min / _max フィールドを持てば使える。
     /// </summary>
     [Serializable]
     public struct SteppedRangeSampleData

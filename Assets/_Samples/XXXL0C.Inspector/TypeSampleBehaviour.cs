@@ -7,7 +7,12 @@ using UnityEngine;
 
 namespace XXXL0C.Inspector.Samples
 {
-    /// <summary>Optional / TypeFilter / enum / preview / ValueDropdown の表示確認用。</summary>
+    /// <summary>
+    /// 値の型と表示系の属性の確認用。
+    /// Optional はチェックを外すと値の欄が表示のみになること。
+    /// SerializableType と [SerializeReference] で [TypeFilter] の候補から型を選べ、基底型の無い _unfilteredType に Warning が出ること。
+    /// Flags enum の [EnumToggleButtons] が複数選択でき、[ValueDropdown] は候補の表示名で選べること。
+    /// </summary>
     public sealed class TypeSampleBehaviour : MonoBehaviour
     {
         private static readonly ValueDropdownList<int> SPEED_OPTIONS = new ValueDropdownList<int>

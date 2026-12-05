@@ -5,7 +5,12 @@ using UnityEngine;
 
 namespace XXXL0C.Inspector.Samples
 {
-    /// <summary>グループ・バッジ伝播・空グループ隠しの動作確認用。</summary>
+    /// <summary>
+    /// グループの動作確認用。
+    /// 未設定の [Required] がある「ダメージ」と、その親の「戦闘」の両方にエラーバッジが出ること。
+    /// _showOptional を外すと「任意設定」グループごと消えること。
+    /// [HorizontalGroup] は横並び、[TabGroup] はタブで表示されること。
+    /// </summary>
     public sealed class GroupSampleBehaviour : MonoBehaviour
     {
         // グループ名はマジックストリングを散らさないよう const にまとめる

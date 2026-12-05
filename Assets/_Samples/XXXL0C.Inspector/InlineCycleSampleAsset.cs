@@ -6,7 +6,8 @@ using UnityEngine;
 namespace XXXL0C.Inspector.Samples
 {
     /// <summary>
-    /// [InlineEditor] の循環参照の確認用。A と B が互いを参照していても、埋め込みは1周で止まる。
+    /// [InlineEditor] の循環参照の確認用。
+    /// A と B が互いを参照していても、埋め込みが1周で止まって案内が出ること。
     /// </summary>
     [CreateAssetMenu(
         menuName = "XXXL0C/Samples/Inline Cycle Sample Asset",

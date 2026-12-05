@@ -6,27 +6,32 @@ using UnityEngine;
 
 namespace XXXL0C.Inspector.Samples
 {
-  /// <summary>編集条件と値の検証の動作確認用。</summary>
-  public sealed class ConditionValidationSampleBehaviour : MonoBehaviour
-  {
-    [SerializeField] private bool _advancedSettings;
+    /// <summary>
+    /// 編集条件と値の検証の動作確認用。
+    /// _advancedSettings に合わせて [EnableIf] / [DisableIf] の編集可否が入れ替わること。
+    /// [NotEmpty] の文字列・リストを空にすると Error が出ること。
+    /// [MinValue] / [MaxValue] の範囲外を入力すると境界の値に丸められること。
+    /// </summary>
+    public sealed class ConditionValidationSampleBehaviour : MonoBehaviour
+    {
+        [SerializeField] private bool _advancedSettings;
 
-    [EnableIf(nameof(_advancedSettings))]
-    [SerializeField] private int _advancedValue = 4;
+        [EnableIf(nameof(_advancedSettings))]
+        [SerializeField] private int _advancedValue = 4;
 
-    [DisableIf(nameof(_advancedSettings))]
-    [SerializeField] private string _basicValue = "基本設定中に編集できます";
+        [DisableIf(nameof(_advancedSettings))]
+        [SerializeField] private string _basicValue = "基本設定中に編集できます";
 
-    [NotEmpty]
-    [SerializeField] private string _displayName = "サンプル";
+        [NotEmpty]
+        [SerializeField] private string _displayName = "サンプル";
 
-    [NotEmpty]
-    [SerializeField] private List<int> _waypoints = new List<int> { 1, 2, 3 };
+        [NotEmpty]
+        [SerializeField] private List<int> _waypoints = new List<int> { 1, 2, 3 };
 
-    [MinValue(1)]
-    [SerializeField] private int _minimumCount = 1;
+        [MinValue(1)]
+        [SerializeField] private int _minimumCount = 1;
 
-    [MaxValue(100)]
-    [SerializeField] private float _maximumSpeed = 10f;
-  }
+        [MaxValue(100)]
+        [SerializeField] private float _maximumSpeed = 10f;
+    }
 }

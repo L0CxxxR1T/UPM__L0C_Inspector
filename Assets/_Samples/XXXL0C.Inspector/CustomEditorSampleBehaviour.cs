@@ -5,7 +5,10 @@ using UnityEngine;
 
 namespace XXXL0C.Inspector.Samples
 {
-    /// <summary>個別 CustomEditor から静的ビルダーを呼ぶ例の対象。</summary>
+    /// <summary>
+    /// 個別 CustomEditor から InspectorBuilder.Build を呼ぶ例の対象。
+    /// _renderer の [Required] の Error と、CustomEditor 側で足したボタンの両方が出ること。
+    /// </summary>
     public sealed class CustomEditorSampleBehaviour : MonoBehaviour
     {
         [Required]

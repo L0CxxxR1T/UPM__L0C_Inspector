@@ -7,8 +7,8 @@ using UnityEngine;
 namespace XXXL0C.Inspector.Samples
 {
     /// <summary>
-    /// 扱う属性が1つも無いクラス。標準インスペクタと同じ見た目で出ることの確認用。
-    /// フォールバック Editor が他人製アセットを巻き込まないことの担保でもある。
+    /// 扱う属性が1つも無いクラス。
+    /// 標準インスペクタと同じ見た目で出ること。フォールバック Editor が他人製アセットを巻き込まないことの担保でもある。
     /// </summary>
     public sealed class PlainSampleBehaviour : MonoBehaviour
     {

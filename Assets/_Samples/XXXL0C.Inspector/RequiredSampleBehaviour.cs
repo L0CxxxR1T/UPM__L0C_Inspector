@@ -6,7 +6,11 @@ using UnityEngine;
 
 namespace XXXL0C.Inspector.Samples
 {
-    /// <summary>MonoBehaviour 側の [Required] / [ReadOnly] 動作確認用。</summary>
+    /// <summary>
+    /// MonoBehaviour での [Required] の動作確認用。
+    /// 未設定の参照とリスト要素の null に Error が出て、空リストには出ないこと。
+    /// [ReadOnly] と併記しても Error が出たままで、int に付けた _count には効果が無い旨の Warning が出ること。
+    /// </summary>
     public sealed class RequiredSampleBehaviour : MonoBehaviour
     {
         [Header("Object 参照")]

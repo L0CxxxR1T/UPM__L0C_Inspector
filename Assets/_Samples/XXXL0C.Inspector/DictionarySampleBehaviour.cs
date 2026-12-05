@@ -6,7 +6,12 @@ using UnityEngine;
 
 namespace XXXL0C.Inspector.Samples
 {
-    /// <summary>Unity 6.6 の標準 Dictionary シリアライズと、追加欄・検証の動作確認用。</summary>
+    /// <summary>
+    /// Unity 6.6 の標準 Dictionary シリアライズの動作確認用。
+    /// 標準の「+」が隠れ、追加欄で重複キーと null キーを弾くこと。
+    /// [Required] でキーの参照切れと値の null が Error になり、効果の無い _counts には Warning が出ること。
+    /// 独自構造体のキーは既定値のキーで追加され、既定値のキーが既にあれば追加できないこと。
+    /// </summary>
     public sealed class DictionarySampleBehaviour : MonoBehaviour
     {
         // キーの重複は追加欄で弾かれる。値の null は [Required] で検出される

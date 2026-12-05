@@ -5,10 +5,15 @@ using UnityEngine;
 
 namespace XXXL0C.Inspector.Samples
 {
-    /// <summary>ネストしたクラス内の装飾と検証の確認用。</summary>
+    /// <summary>
+    /// ネストしたクラス内の装飾と検証の確認用。
+    /// _expanded は自前展開され、中の [ReadOnly] が効くこと。
+    /// _drawerOwned は Drawer 側で描かれ、中の [ReadOnly] が反映されない旨の Warning が出ること。
+    /// _grouped は「ネスト」グループの中に展開されること。
+    /// </summary>
     public sealed class NestedDecorationSampleBehaviour : MonoBehaviour
     {
-        // 自前展開されるので、中の [ReadOnly] が実際に効く（段階1 の Warning は出なくなる）
+        // 自前展開されるので、中の [ReadOnly] が実際に効く
         [SerializeField] private NestedSampleData _expanded;
 
         // Drawer を持つ型なので展開されず、中の [ReadOnly] は Warning で未反映が通知される

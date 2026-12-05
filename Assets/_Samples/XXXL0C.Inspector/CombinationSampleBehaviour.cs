@@ -6,7 +6,13 @@ using UnityEngine;
 
 namespace XXXL0C.Inspector.Samples
 {
-    /// <summary>本体差し替え属性と装飾属性の併記、ReadOnly、TypeFilter の動作確認用。</summary>
+    /// <summary>
+    /// 本体差し替え属性と装飾属性の併記の動作確認用。
+    /// 差し替えた本体にも [Label] / [Tooltip] / [OnValueChanged] が効くこと。
+    /// ビルド対象に無いシーン名の _missingScene に Error が出ること。
+    /// [ReadOnly] のリストは折りたたみだけ開けて、[ReadOnly] と [ReadOnlyInPlayMode] が打ち消し合わないこと。
+    /// [TypeFilter] で [SerializeReference] の実装クラスを選べること。
+    /// </summary>
     public sealed class CombinationSampleBehaviour : MonoBehaviour
     {
         [Header("本体差し替え + 装飾")]

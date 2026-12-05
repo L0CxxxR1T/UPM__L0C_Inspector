@@ -5,7 +5,12 @@ using UnityEngine;
 
 namespace XXXL0C.Inspector.Samples
 {
-    /// <summary>段階4で移植した属性の動作確認用。</summary>
+    /// <summary>
+    /// 旧ライブラリから移植した属性の動作確認用。
+    /// [Prefix] と [Suffix] が同時に効き、[ReadOnlyInPlayMode] が Play Mode の出入りに追従すること。
+    /// _count を変えると _onValueChangedCallCount が増えること。
+    /// _everything に付けた5つの属性がすべて効くこと。
+    /// </summary>
     public sealed class MigratedAttributeSampleBehaviour : MonoBehaviour
     {
         [Header("軽量デコレータ")]

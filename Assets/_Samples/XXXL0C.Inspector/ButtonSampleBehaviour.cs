@@ -5,7 +5,12 @@ using UnityEngine;
 
 namespace XXXL0C.Inspector.Samples
 {
-    /// <summary>[Button] の動作確認用。</summary>
+    /// <summary>
+    /// [Button] / [ButtonGroup] の動作確認用。
+    /// group 未指定のボタンはフッターに、指定したボタンは「操作」グループに入ること。
+    /// 同じ [ButtonGroup] のボタンが横並びになり、戻り値がボタンの下に出ること。
+    /// PlayModeOnly / EditorOnly は対象外のモードで無効になり、ref 引数のメソッドには notice が出ること。
+    /// </summary>
     public sealed class ButtonSampleBehaviour : MonoBehaviour
     {
         [SerializeField] private int _clickCount;

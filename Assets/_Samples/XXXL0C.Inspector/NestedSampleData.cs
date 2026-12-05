@@ -14,7 +14,7 @@ namespace XXXL0C.Inspector.Samples
         [Required]
         [SerializeField] private Material _material;
 
-        // 段階1では装飾は再帰しないので、未対応であることが Warning で通知される
+        // 自前展開される場所では効く。Dictionary の値など展開されない場所では、反映されない旨が Warning で出る
         [ReadOnly]
         [SerializeField] private string _note;
     }
