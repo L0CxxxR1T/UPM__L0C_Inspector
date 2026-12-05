@@ -64,7 +64,16 @@ namespace XXXL0C.Inspector.Editor
 
         public void AddChild(GroupNode child) => _children.Add(child);
 
+        public void RemoveChild(GroupNode child) => _children.Remove(child);
+
         public void AddRow(InspectorRow row) => _rows.Add(row);
+
+        /// <summary>このノード以下の行を、入れ子のノードの分まで results に詰める。</summary>
+        public void CollectRows(List<InspectorRow> results)
+        {
+            results.AddRange(_rows);
+            foreach (GroupNode child in _children) child.CollectRows(results);
+        }
 
         /// <summary>
         /// ボタンなど、検証を持たず常に表示され続ける要素を追加したときに呼ぶ。

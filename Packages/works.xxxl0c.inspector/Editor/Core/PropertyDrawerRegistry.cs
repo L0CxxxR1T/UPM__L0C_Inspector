@@ -24,6 +24,11 @@ namespace XXXL0C.Inspector.Editor
 
         private static HashSet<Type> _exactTypes;
         private static List<Type> _baseTypes;
+
+        // PropertyAttribute に当たる PropertyDrawer。DecoratorDrawer（[Header] など）は配列の要素に当たらないので含めない
+        private static HashSet<Type> _exactAttributes;
+        private static List<Type> _baseAttributes;
+
         private static bool _degraded;
 
         public static bool HasDrawer(Type type)
@@ -53,12 +58,39 @@ namespace XXXL0C.Inspector.Editor
             return false;
         }
 
+        /// <summary>
+        /// フィールドに PropertyDrawer を持つ PropertyAttribute が付いているか。
+        /// 配列 / List では Unity がその Drawer で要素を1つずつ描くので、要素の自前展開を止める判断に使う。
+        /// </summary>
+        public static bool HasAttributeDrawer(FieldInfo field)
+        {
+            EnsureInitialized();
+
+            if (_degraded) return true;
+            if (field == null) return false;
+
+            foreach (object candidate in field.GetCustomAttributes(typeof(PropertyAttribute), true))
+            {
+                Type attributeType = candidate.GetType();
+                if (_exactAttributes.Contains(attributeType)) return true;
+
+                foreach (Type baseType in _baseAttributes)
+                {
+                    if (baseType.IsAssignableFrom(attributeType)) return true;
+                }
+            }
+
+            return false;
+        }
+
         private static void EnsureInitialized()
         {
             if (_exactTypes != null) return;
 
             _exactTypes = new HashSet<Type>();
             _baseTypes = new List<Type>();
+            _exactAttributes = new HashSet<Type>();
+            _baseAttributes = new List<Type>();
 
             FieldInfo typeField = typeof(CustomPropertyDrawer)
                 .GetField(TYPE_FIELD, BindingFlags.Instance | BindingFlags.NonPublic);
@@ -81,12 +113,19 @@ namespace XXXL0C.Inspector.Editor
                 {
                     if (!(typeField.GetValue(attribute) is Type target)) continue;
 
-                    _exactTypes.Add(target);
+                    bool useForChildren = useForChildrenField.GetValue(attribute) is bool flag && flag;
 
-                    if (useForChildrenField.GetValue(attribute) is bool useForChildren && useForChildren)
+                    if (typeof(PropertyAttribute).IsAssignableFrom(target))
                     {
-                        _baseTypes.Add(target);
+                        if (!typeof(PropertyDrawer).IsAssignableFrom(drawerType)) continue;
+
+                        _exactAttributes.Add(target);
+                        if (useForChildren) _baseAttributes.Add(target);
+                        continue;
                     }
+
+                    _exactTypes.Add(target);
+                    if (useForChildren) _baseTypes.Add(target);
                 }
             }
         }

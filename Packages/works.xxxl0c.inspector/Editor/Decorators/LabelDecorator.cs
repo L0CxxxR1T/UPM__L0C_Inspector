@@ -23,6 +23,11 @@ namespace XXXL0C.Inspector.Editor
                 // 自前展開されたネストクラスでは本体が Foldout になる
                 foldout.text = attribute.DisplayName;
             }
+            else if (context.Field is BaseListView listView)
+            {
+                // 要素を自前展開した配列 / List では本体が ListView になる
+                listView.headerTitle = attribute.DisplayName;
+            }
             else if (context.FactoryLabel != null)
             {
                 // IFieldFactory が差し替えた本体

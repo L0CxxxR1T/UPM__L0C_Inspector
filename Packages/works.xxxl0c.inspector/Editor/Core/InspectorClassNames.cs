@@ -9,6 +9,8 @@ namespace XXXL0C.Inspector.Editor
         public const string MESSAGE = "l0c-inspector__message";
 
         public const string NESTED = "l0c-inspector__nested";
+        public const string COLLECTION = "l0c-inspector__collection";
+        public const string COLLECTION_ELEMENT = "l0c-inspector__collection-element";
 
         public const string GROUP = "l0c-inspector__group";
         public const string GROUP_BOX = "l0c-inspector__group--box";

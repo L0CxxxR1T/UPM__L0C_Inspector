@@ -328,9 +328,9 @@ Unity 6.6の標準Dictionaryシリアライズ（`[SerializeField] Dictionary<TK
   実行時は最初の要素だけが使われ、Playerでは知らないうちに捨てられる
 - `[Required]`を付けると、キーのnull（Object参照キーの未設定・参照切れ）と値のnullを検出する。
   キーにも値にも「未設定」の概念が無い型（`Dictionary<string, int>`など）ではHelpBoxで通知する
-- 値のクラスの中の`[Required]` / `[ShowIf]`も検証される。装飾属性はListと同じく反映されない（Warningで通知）
-- 追加欄が付くのは、このパッケージが行を組むフィールド（トップレベルと自前展開したネストクラス）だけ。
-  Listの要素の中やDictionaryの値の中のDictionary、カスタムDrawerを持つ型の中は標準の動作のまま
+- 値のクラスの中の`[Required]` / `[ShowIf]`も検証される。値のクラスは展開しないので、装飾属性は反映されない（Warningで通知）
+- 追加欄が付くのは、このパッケージが行を組むフィールド（トップレベル、自前展開したネストクラスと配列 / `List`の要素）だけ。
+  Dictionaryの値の中のDictionaryや、カスタムDrawerを持つ型の中は標準の動作のまま
   （重複キーの検証は効く）
 
 自前の`SerializableDictionary`は作らない。Unity 6.6の標準Dictionaryシリアライズを使う。
@@ -378,6 +378,17 @@ public sealed class TooltipDecorator : IPropertyDecorator
 展開されなかったネストの中に装飾属性があった場合は、`HelpBox`で未反映であることを通知する。
 `[SerializeReference]`も現時点では展開対象外。
 
+配列 / `List`も、要素のクラスに扱う属性があれば要素を1つずつ自前展開する。
+要素の中でも装飾属性・`[ShowIf]`・グループが効き、`[ShowIf]`の条件は同じ要素の兄弟フィールドを指す。
+見た目と操作（追加・削除・並べ替え・サイズ欄）はUnity標準のリストと同じで、
+要素の中に検証エラーがあれば要素の見出しとリストの見出しにバッジが出る。
+リストに付けた`[Label]`は見出しを差し替える。
+次の場合は要素を展開せず、Unity標準のリスト描画に任せる。
+
+- 要素の型がカスタム`PropertyDrawer`を持つ、またはリストに`PropertyDrawer`を持つ`PropertyAttribute`が付いている
+- `[SerializeReference]`の配列 / `List`
+- 本体を差し替える属性（`[ValueDropdown]`など）が付いている
+
 検証（`IValidationRule`）は展開の有無に関わらず、ネスト・配列要素まで再帰する。
 
 ## 検証の実行タイミング（3層）
@@ -417,8 +428,8 @@ public sealed class TooltipDecorator : IPropertyDecorator
 
 - `[SerializeReference]`の中身は展開しない（具象型が実行時に変わるとツリーの作り直しが必要になるため）。
   検証も対象外
-- 配列 / `List`の要素は1行ずつ展開せず、`PropertyField`のリスト描画に任せる。
-  要素のクラスの中の装飾属性は反映されない（Warningで通知する）
+- 展開しない配列 / `List`（上記「ネストしたクラスの扱い」の条件）では、要素のクラスの中の装飾属性は反映されない
+  （Warningで通知する）
 - 複数選択編集中は検証しない（混在値で誤検知が出るため）。Dictionaryの追加欄も出さない
   （Unity標準のDictionary表示が複数選択編集に対応していないため）
 - `[ShowIf]`の値比較はbool / enum / 整数 / float / string / Object参照の有無まで。

@@ -107,6 +107,17 @@
     margin-top: 2px;
 }
 
+/* ---- 要素を自前展開した配列 / List ---- */
+
+.l0c-inspector__collection > .unity-list-view__foldout-header > .unity-foldout__toggle .unity-foldout__text {
+    flex-grow: 0;
+}
+
+.l0c-inspector__collection-element {
+    margin-top: 1px;
+    margin-bottom: 1px;
+}
+
 /* ---- IFieldFactory が辞退したときの通知（検証メッセージとは別領域） ---- */
 
 .l0c-inspector__notice {
